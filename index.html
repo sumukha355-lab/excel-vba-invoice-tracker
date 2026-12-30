@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Excel invoice status · Finance lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f5;color:#153550;font:16px/1.5 Arial,sans-serif}main{max-width:1040px;margin:auto;padding:36px 28px}header,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{color:#116656;font-weight:bold;font-size:13px;letter-spacing:1.4px;text-transform:uppercase}header span{background:#d5eee6;padding:5px 12px;border-radius:5px}h1{font-size:clamp(28px,4vw,44px);line-height:1.15;letter-spacing:-1.4px;margin:23px 0 8px}p{margin:0;color:#43596c}section{display:grid;grid-template-columns:1fr 1fr 1fr;background:#10334b;color:white;border-radius:13px;margin:24px 0;gap:1px;overflow:hidden}section div{padding:18px 24px;background:#123951}section div:first-child{background:#0a625b}strong{display:block;font-size:clamp(22px,3vw,32px);line-height:1.38}small{font-size:14px}article,aside{background:white;border:1px solid #dae3e6;border-radius:12px;overflow:hidden}nav{padding:16px 22px}button{font:inherit;cursor:pointer;color:#125e58;background:white;border:1px solid #8bb5ac;border-radius:6px;padding:6px 14px}button:hover{background:#eaf6f3}input{accent-color:#006b61;width:clamp(130px,24vw,280px);cursor:pointer;vertical-align:middle}output{display:inline-block;min-width:84px;text-align:right;color:#00665e;font-weight:bold}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 22px;border-top:1px solid #e6edef;white-space:nowrap;font-variant-numeric:tabular-nums}th{font-size:14px;background:#f1f6f7;color:#446078}td:last-child{color:#126559;font-weight:bold}td.flag{color:#a33f14}aside{margin-top:16px;border-left:5px solid #007a70;padding:15px 20px}footer{margin-top:17px;color:#53697b;font-size:14px}label{font-weight:bold}
+@media(max-width:680px){main{padding:20px 14px}section{grid-template-columns:1fr}section div{padding:10px 15px;display:flex;align-items:center;justify-content:space-between}th,td{padding:9px 10px;font-size:14px}nav{padding:14px}input{width:42vw}header{font-size:11px}}
+</style>
+<main><header>Sumukha S Pandith &nbsp; / &nbsp; Finance lab<span>Fictional data</span></header>
+<h1>Excel invoice status</h1><p>Test the payment rules for a fictional INR 1,000 invoice due five days ago.</p>
+<section id="cards" aria-live="polite"></section>
+<article><nav><label for="control">Amount received</label><div><input id="control" type="range" min="0" max="1000" step="50" value="400"><output for="control" id="amount"></output></div><button id="reset">Reset</button></nav>
+<div style="overflow:auto"><table><thead id="heading"></thead><tbody id="rows"></tbody></table></div></article>
+<aside id="insight" aria-live="polite"></aside>
+<footer>Browser simulation • JavaScript mirrors the VBA rules • Excel macros do not run here &nbsp; · &nbsp; Nothing is saved or uploaded.</footer></main>
+<script>
+const el = id => document.getElementById(id);
+const num = n => n.toLocaleString('en-US');
+function calculate(x) {
+
+ const status=x===1000?'Paid':x>0?'Partially Paid':'Overdue';
+ return {value:num(x),cards:[['Invoice · INR','1,000'],['Balance · INR',num(1000-x)],['Payment status',status]],
+ headers:['Scenario','Paid INR','Due date','Status'],
+ rows:[['Your example',num(x),'5 days ago',status],['Settled','1,000','Unspecified','Paid'],['No receipt','0','5 days ago','Overdue'],['Future due date','0','In 5 days','Outstanding']],
+ note:x===1000?'The receipt covers the invoice in full.':x?'A partial receipt takes priority over the overdue label. Check the due date separately for collections.':'The invoice is past due and has no receipt, so the register marks it overdue.'};
+}
+function update(){
+ const state=calculate(Number(el('control').value));
+ el('amount').textContent=state.value;
+ el('cards').replaceChildren(...state.cards.map(([label,value])=>{
+  const card=document.createElement('div'), caption=document.createElement('small'), total=document.createElement('strong');
+  caption.textContent=label; total.textContent=value; card.append(caption,total);return card;
+ }));
+ function row(values,type){
+  const line=document.createElement('tr');
+  for (const value of values){const cell=document.createElement(type);cell.textContent=value;
+   if(['Review','Review required','Missing information','Overdue'].includes(value))cell.className='flag';
+   line.append(cell);}
+  return line;
+ }
+ el('heading').replaceChildren(row(state.headers,'th'));
+ el('rows').replaceChildren(...state.rows.map(r=>row(r,'td')));
+ el('insight').textContent=state.note;
+}
+el('control').oninput=update;
+el('reset').onclick=()=>{el('control').value=el('control').defaultValue;update()};
+update();
+</script></html>
